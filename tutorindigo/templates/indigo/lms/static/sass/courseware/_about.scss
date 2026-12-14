@@ -61,7 +61,7 @@ $cd-related-card-width: 437px;
         gap: 32px;
         max-width: $cd-max-width;
         margin: 0 auto;
-        padding: 40px 48px 0;
+        padding: 40px 48px;
     }
 
     // Back
@@ -307,15 +307,18 @@ $cd-related-card-width: 437px;
         position: relative;
         z-index: 3;
         height: 100%;
-        padding: 48px;
+        padding: clamp(24px, 5vw, 48px);
         box-sizing: border-box;
     }
 
     .course-details-hero-title {
-        max-width: 320px;
+        // Wrap naturally instead of forcing one word per line; scale with viewport.
         margin: 0 !important;
-        @include cd-text(48px, 1.3);
+        @include cd-text(#{"clamp(28px, 4vw + 12px, 48px)"}, 1.3);
         color: #fff !important;
+        overflow-wrap: break-word;
+        hyphens: auto;
+        text-wrap: balance;
     }
 
     .course-details-hero-play {
@@ -840,8 +843,17 @@ $cd-related-card-width: 437px;
         }
     }
 
-    // Related courses (mock until recommendation API ships)
+    // Related Courses: the learner's Suggested courses as /courses cards (.lw-course-card,
+    // _course-card.scss), drawn by js/lw-related-courses.js.
+    // Hidden until lw-related-courses.js has cards (.course-details-section sets display: flex).
+    .course-details-related[hidden] {
+        display: none;
+    }
+
     .course-details-related-grid {
+        margin: 0;
+        padding: 0;
+        list-style: none;
         display: grid;
         grid-template-columns: repeat(2, minmax(0, $cd-related-card-width));
         gap: 16px;
@@ -851,172 +863,22 @@ $cd-related-card-width: 437px;
         }
     }
 
-    .course-details-related-card {
+    .course-details-related-item {
         display: flex;
-        flex-direction: column;
         min-width: 0;
-        overflow: hidden;
-        background: #fff;
-        border: 1px solid $cd-slate-200;
-        border-radius: 8px;
     }
 
-    .course-details-related-card-hero {
-        position: relative;
-        display: flex;
-        flex-direction: column;
-        flex-shrink: 0;
-        justify-content: center;
-        height: 193px;
-        padding: 24px;
-        overflow: hidden;
-        background: linear-gradient(to left, #14181b 0%, #26453e 51.923%, #14191c 100%);
-    }
-
-    .course-details-related-card-hero-art {
-        position: absolute;
-        max-width: none;
-        object-fit: cover;
-    }
-
-    .course-details-related-card-hero--ux .course-details-related-card-hero-art {
-        width: 274px;
-        height: 274px;
-        left: 183px;
-        top: -41px;
-    }
-
-    .course-details-related-card-hero--design-systems .course-details-related-card-hero-art {
-        width: 276px;
-        height: 276px;
-        left: calc(50% + 106px);
-        top: 50%;
-        transform: translate(-50%, -50%);
-    }
-
-    .course-details-related-card-hero-title {
-        position: relative;
-        z-index: 1;
-        max-width: 194px;
-        margin: 0 !important;
-        @include cd-text(30px, 1.3);
-        color: #fff !important;
-    }
-
-    .course-details-related-card-body {
-        display: flex;
-        flex: 1;
-        flex-direction: column;
-        justify-content: space-between;
-        gap: 24px;
-        padding: 16px;
-    }
-
-    .course-details-related-card-top,
-    .course-details-related-card-title-block,
-    .course-details-related-card-footer,
-    .course-details-related-progress {
-        display: flex;
-        flex-direction: column;
-    }
-
-    // Spacing per design: 24px between title block, description and chips; 16px from the
-    // progress bar to the buttons; 6px from the progress label to the bar.
-    .course-details-related-card-top {
-        gap: 24px;
-    }
-
-    .course-details-related-card-title-block {
-        gap: 8px;
-    }
-
-    .course-details-related-card-footer {
-        gap: 16px;
-    }
-
-    .course-details-related-progress {
-        gap: 6px;
-    }
-
-    .course-details-related-card-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-    }
-
-    .course-details-related-card-title {
-        margin: 0 !important;
-        @include cd-text(18px, 1.2, 500);
-        color: $cd-slate-800 !important;
-    }
-
-    .course-details-related-rating {
-        display: inline-flex;
-        flex-shrink: 0;
-        align-items: center;
-        gap: 4px;
-        @include cd-text;
-        color: $cd-slate-800;
-        white-space: nowrap;
-    }
-
-    .course-details-related-provider,
-    .course-details-related-duration,
-    .course-details-related-tag,
-    .course-details-related-progress-labels {
-        @include cd-text(12px, 18px);
-        letter-spacing: 0.14em;
-        color: $cd-slate-500;
-    }
-
-    // Design: the card's small text (byline, chip, duration, progress label) is Google Sans Code.
-    // Beats the page-wide `p, span { font-family: $cd-font !important }`.
-    .course-details-related-provider,
-    .course-details-related-duration,
-    .course-details-related-tag,
-    .course-details-related-progress-labels > span:first-child {
-        font-family: $cd-font-code !important;
-    }
-
-    .course-details-related-provider {
-        margin: 0 !important;
-    }
-
-    .course-details-related-desc {
-        margin: 0 !important;
-        color: $cd-slate-600;
-    }
-
-    .course-details-related-meta {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 16px;
-    }
-
-    .course-details-related-tag {
-        padding: 2px 8px;
-        border-radius: 2px;
-        background: $cd-slate-100;
-    }
-
-    .course-details-related-duration {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-    }
-
-    .course-details-related-progress-labels {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-    }
-
-    .course-details-related-progress-value {
-        @include cd-text;
-        letter-spacing: 0;
-        color: $cd-slate-800;
+    // The page font rule at the top (!important on span, p, h3…) is more specific than the
+    // card's own, so it would turn the card's Google Sans Code labels into the page font.
+    .course-details-related-grid .lw-course-card {
+        .lw-course-card__badge,
+        .lw-course-card__provider,
+        .lw-course-card__chips,
+        .lw-course-card__chips span,
+        .lw-course-card__progress-label,
+        .lw-course-card__progress-label span {
+            font-family: $lw-card-font-code !important;
+        }
     }
 
     .course-details-progress-bar {
@@ -1030,34 +892,6 @@ $cd-related-card-width: 437px;
             height: 100%;
             border-radius: inherit;
             background: $primary;
-        }
-    }
-
-    .course-details-related-actions {
-        display: flex;
-        gap: 16px;
-
-        .course-details-btn {
-            height: 40px;
-        }
-    }
-
-    .course-details-btn-sm {
-        flex: 1 1 auto;
-        width: auto;
-        min-width: 0;
-    }
-
-    // "More actions" (⋯): no fill, per design.
-    .course-details-btn-icon {
-        flex: 0 0 40px;
-        width: 40px;
-        padding: 0;
-        background: transparent;
-        color: $cd-slate-800;
-
-        &:not([disabled]):hover {
-            background: $cd-slate-100;
         }
     }
 }
@@ -1087,11 +921,6 @@ body.indigo-dark-theme {
         .course-details-note-body p,
         .course-details-outline-toggle,
         .course-details-outline-lessons li,
-        .course-details-related-card-title,
-        .course-details-related-desc,
-        .course-details-related-provider,
-        .course-details-related-duration,
-        .course-details-related-progress-value,
         .course-details-status-progress-value {
             color: $text-color-d !important;
         }
@@ -1124,19 +953,9 @@ body.indigo-dark-theme {
             background: $primary-light-d;
         }
 
-        .course-details-related-rating {
-            color: $text-color-d;
-        }
-
         .course-details-btn-secondary,
-        .course-details-btn-icon,
         .course-details-btn-disabled {
             color: $text-color-d;
-        }
-
-        .course-details-related-card {
-            background: $light-overlay-d;
-            border-color: $border-color-d;
         }
 
         .course-details-tag-muted {

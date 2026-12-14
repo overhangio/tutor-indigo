@@ -2,6 +2,7 @@
 <%namespace name='static' file='../static_content.html'/>
 <%!
 import copy
+import json
 import logging
 import math
 from urllib.parse import urlencode
@@ -194,6 +195,15 @@ if apps.is_installed('course_assignments'):
   })(this)
   </script>
   <script src="${static.url('js/course_info.js')}"></script>
+  ## Related Courses (signed-in learners only): the /courses card (markup, learner-specific
+  ## fill-in, its menu's dialogs).
+  % if user.is_authenticated:
+  <script type="text/javascript" src="${static.url('js/lw-course-card-markup.js')}"></script>
+  <script type="text/javascript" src="${static.url('js/lw-course-cards.js')}"></script>
+  <script type="text/javascript" src="${static.url('js/lw-course-rating.js')}"></script>
+  <script type="text/javascript" src="${static.url('js/lw-course-unenroll.js')}"></script>
+  <script type="text/javascript" src="${static.url('js/lw-related-courses.js')}"></script>
+  % endif
 </%block>
 
 <%block name="pagetitle">${course.display_name_with_default}</%block>
@@ -450,7 +460,7 @@ if apps.is_installed('course_assignments'):
   ]
   has_video = bool(get_course_about_section(request, course, "video"))
 
-  hero_title = HTML('<br />').join(course.display_name_with_default.split())
+  hero_title = course.display_name_with_default
 
   ## PRD LMS 9.3/9.4: the enrolled learner's CTA follows their progress, by the same rules as
   ## the Learning Library and dashboard cards (openlms_apis): started = has_started (a completed
@@ -579,7 +589,9 @@ if apps.is_installed('course_assignments'):
 
 %>
 
-<section class="course-info course-details-page" id="main">
+## data-lw-staff: as on /courses, lw-course-cards.js keeps a staff member's Start on the
+## courseware before the course opens.
+<section class="course-info course-details-page" id="main" data-lw-staff="${'true' if user.is_authenticated and user.is_staff else 'false'}">
 
   <div class="course-details-inner">
 
@@ -867,90 +879,35 @@ if apps.is_installed('course_assignments'):
     </section>
     % endif
 
-    <section class="course-details-section course-details-related" aria-labelledby="course-details-related-heading">
-      <h2 id="course-details-related-heading" class="course-details-section-heading">${_("Related Courses (mock data · coming soon)")}</h2>
-      <div class="course-details-related-grid">
-        <article class="course-details-related-card">
-          <div class="course-details-related-card-hero course-details-related-card-hero--ux">
-            <img class="course-details-related-card-hero-art" src="${static.url('images/course-about/related-hero-ux.png')}" alt="" aria-hidden="true" width="274" height="274" />
-            <p class="course-details-related-card-hero-title">${_("UX Design")}<br />${_("Fundamentals")}</p>
-          </div>
-          <div class="course-details-related-card-body">
-            <div class="course-details-related-card-top">
-              <div class="course-details-related-card-title-block">
-                <div class="course-details-related-card-header">
-                  <h3 class="course-details-related-card-title">${_("UX Design Fundamentals")}</h3>
-                  <span class="course-details-related-rating">
-                    <img src="${static.url('images/course-about/star.svg')}" alt="" aria-hidden="true" width="16" height="16" />
-                    4.5
-                  </span>
-                </div>
-                <p class="course-details-related-provider">${_("By")} SSED</p>
-              </div>
-              <p class="course-details-related-desc">${_("Discover the principles of user experience design and create intuitive, user-friendly interfaces.")}</p>
-              <div class="course-details-related-meta">
-                <span class="course-details-related-tag">${_("Video")}</span>
-                <span class="course-details-related-duration">
-                  <img src="${static.url('images/course-about/clock.svg')}" alt="" aria-hidden="true" width="16" height="16" />
-                  4 ${_("hours")}
-                </span>
-              </div>
-            </div>
-            <div class="course-details-related-card-footer">
-              <div class="course-details-related-progress">
-                <div class="course-details-related-progress-labels">
-                  <span>${_("In Progress")}</span>
-                  <span class="course-details-related-progress-value">35%</span>
-                </div>
-                <div class="course-details-progress-bar"><span style="width: 35%;"></span></div>
-              </div>
-              <div class="course-details-related-actions">
-                <button type="button" class="course-details-btn course-details-btn-primary course-details-btn-sm" disabled aria-disabled="true">
-                  <img src="${static.url('images/course-about/play.svg')}" alt="" aria-hidden="true" width="16" height="16" />
-                  ${_("Resume")}
-                </button>
-                <button type="button" class="course-details-btn course-details-btn-icon" disabled aria-disabled="true" aria-label="${_('More actions')}">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
-                </button>
-              </div>
-            </div>
-          </div>
-        </article>
-        <article class="course-details-related-card">
-          <div class="course-details-related-card-hero course-details-related-card-hero--design-systems">
-            <img class="course-details-related-card-hero-art" src="${static.url('images/course-about/related-hero-design-systems.png')}" alt="" aria-hidden="true" width="276" height="276" />
-            <p class="course-details-related-card-hero-title">${_("Design")}<br />${_("Systems")}<br />${_("Masterclass")}</p>
-          </div>
-          <div class="course-details-related-card-body">
-            <div class="course-details-related-card-top">
-              <div class="course-details-related-card-title-block">
-                <h3 class="course-details-related-card-title">${_("Design Systems Masterclass")}</h3>
-                <p class="course-details-related-provider">${_("By")} SSED</p>
-              </div>
-              <p class="course-details-related-desc">${_("Learn how to build and maintain comprehensive design systems.")}</p>
-              <div class="course-details-related-meta">
-                <span class="course-details-related-tag">${_("Video")}</span>
-                <span class="course-details-related-duration">
-                  <img src="${static.url('images/course-about/clock.svg')}" alt="" aria-hidden="true" width="16" height="16" />
-                  4 ${_("hours")}
-                </span>
-              </div>
-            </div>
-            <div class="course-details-related-card-footer">
-              <div class="course-details-related-actions">
-                <button type="button" class="course-details-btn course-details-btn-primary course-details-btn-sm" disabled aria-disabled="true">
-                  <img src="${static.url('images/course-about/play.svg')}" alt="" aria-hidden="true" width="16" height="16" />
-                  ${_("Enroll and Start")}
-                </button>
-                <button type="button" class="course-details-btn course-details-btn-icon" disabled aria-disabled="true" aria-label="${_('More actions')}">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
-                </button>
-              </div>
-            </div>
-          </div>
-        </article>
-      </div>
+    ## The Suggested list is per learner (login-only API), so signed-out visitors get no section.
+    % if user.is_authenticated:
+    <%
+      ## Card "Share to Facebook / Twitter": the same settings as the /courses cards (courses.html).
+      ## Off by default; if edx-platform moves this helper, sharing just stays hidden.
+      try:
+        from lms.djangoapps.learner_home.views import get_social_share_settings
+        related_share_config = {
+          site: {
+            'isEnabled': bool(config.get('is_enabled')),
+            'socialBrand': config.get('brand') or settings.PLATFORM_NAME,
+            'utmParams': config.get('utm_params') or '',
+          }
+          for site, config in get_social_share_settings().items()
+        }
+      except Exception:
+        related_share_config = {}
+    %>
+    ## Related Courses: the learner's Suggested courses (the list on /courses?tab=suggested, minus
+    ## this course) as /courses cards. js/lw-related-courses.js fills the list and shows the
+    ## section; with no suggestions (or a failed load) it stays hidden.
+    <section class="course-details-section course-details-related" aria-labelledby="course-details-related-heading"
+             data-lw-related data-course-id="${course.id}"
+             data-username="${user.username}"
+             data-share-settings="${json.dumps(related_share_config)}" hidden>
+      <h2 id="course-details-related-heading" class="course-details-section-heading" tabindex="-1">${_("Related Courses")}</h2>
+      <ul class="course-details-related-grid" data-lw-related-list></ul>
     </section>
+    % endif
 
   </div>
 </section>
