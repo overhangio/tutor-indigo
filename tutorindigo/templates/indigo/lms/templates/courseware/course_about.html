@@ -2,7 +2,6 @@
 <%namespace name='static' file='../static_content.html'/>
 <%!
 import copy
-import json
 import logging
 import math
 from urllib.parse import urlencode
@@ -195,15 +194,6 @@ if apps.is_installed('course_assignments'):
   })(this)
   </script>
   <script src="${static.url('js/course_info.js')}"></script>
-  ## Related Courses (signed-in learners only): the /courses card (markup, learner-specific
-  ## fill-in, its menu's dialogs).
-  % if user.is_authenticated:
-  <script type="text/javascript" src="${static.url('js/lw-course-card-markup.js')}"></script>
-  <script type="text/javascript" src="${static.url('js/lw-course-cards.js')}"></script>
-  <script type="text/javascript" src="${static.url('js/lw-course-rating.js')}"></script>
-  <script type="text/javascript" src="${static.url('js/lw-course-unenroll.js')}"></script>
-  <script type="text/javascript" src="${static.url('js/lw-related-courses.js')}"></script>
-  % endif
 </%block>
 
 <%block name="pagetitle">${course.display_name_with_default}</%block>
@@ -589,9 +579,7 @@ if apps.is_installed('course_assignments'):
 
 %>
 
-## data-lw-staff: as on /courses, lw-course-cards.js keeps a staff member's Start on the
-## courseware before the course opens.
-<section class="course-info course-details-page" id="main" data-lw-staff="${'true' if user.is_authenticated and user.is_staff else 'false'}">
+<section class="course-info course-details-page" id="main">
 
   <div class="course-details-inner">
 
@@ -876,36 +864,6 @@ if apps.is_installed('course_assignments'):
         </div>
         % endfor
       </div>
-    </section>
-    % endif
-
-    ## The Suggested list is per learner (login-only API), so signed-out visitors get no section.
-    % if user.is_authenticated:
-    <%
-      ## Card "Share to Facebook / Twitter": the same settings as the /courses cards (courses.html).
-      ## Off by default; if edx-platform moves this helper, sharing just stays hidden.
-      try:
-        from lms.djangoapps.learner_home.views import get_social_share_settings
-        related_share_config = {
-          site: {
-            'isEnabled': bool(config.get('is_enabled')),
-            'socialBrand': config.get('brand') or settings.PLATFORM_NAME,
-            'utmParams': config.get('utm_params') or '',
-          }
-          for site, config in get_social_share_settings().items()
-        }
-      except Exception:
-        related_share_config = {}
-    %>
-    ## Related Courses: the learner's Suggested courses (the list on /courses?tab=suggested, minus
-    ## this course) as /courses cards. js/lw-related-courses.js fills the list and shows the
-    ## section; with no suggestions (or a failed load) it stays hidden.
-    <section class="course-details-section course-details-related" aria-labelledby="course-details-related-heading"
-             data-lw-related data-course-id="${course.id}"
-             data-username="${user.username}"
-             data-share-settings="${json.dumps(related_share_config)}" hidden>
-      <h2 id="course-details-related-heading" class="course-details-section-heading" tabindex="-1">${_("Related Courses")}</h2>
-      <ul class="course-details-related-grid" data-lw-related-list></ul>
     </section>
     % endif
 

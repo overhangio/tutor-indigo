@@ -25,7 +25,7 @@
  * (lw-course-rating.js) and "Unenroll" (lw-course-unenroll.js). "Share to Facebook / Twitter"
  * shows when the LMS enables social sharing (data-share-settings on .lw-courses-library).
  *
- * lw-courses-tabs.js and lw-related-courses.js call window.lwCourseCardsEnhance after each render.
+ * lw-courses-tabs.js calls window.lwCourseCardsEnhance after each render.
  * Anonymous users get 401s and keep the catalog card.
  */
 (function () {
@@ -122,17 +122,11 @@
     return completionPromise;
   }
 
-  // The element carrying data-username / data-share-settings: the Learning Library on /courses,
-  // or "Related Courses" on the course About page (lw-related-courses.js).
-  function cardsHolder() {
-    return document.querySelector('.lw-courses-library, [data-lw-related]');
-  }
-
   // One request per page: when each course's certificate was generated, keyed by course id.
   var certificatesPromise = null;
   function getCertificateDateById() {
     if (!certificatesPromise) {
-      var holder = cardsHolder();
+      var holder = document.querySelector('.lw-courses-library');
       var username = holder && holder.getAttribute('data-username');
       certificatesPromise = !username
         ? Promise.resolve({})
@@ -706,7 +700,7 @@
   var shareSettingsCache = null;
   function shareSettings() {
     if (shareSettingsCache === null) {
-      var holder = cardsHolder();
+      var holder = document.querySelector('.lw-courses-library');
       try {
         shareSettingsCache = JSON.parse((holder && holder.getAttribute('data-share-settings')) || '{}') || {};
       } catch (error) {
@@ -748,12 +742,7 @@
         courserun_key: courseId,
         event_type: 'edx.course.share_clicked',
         page: window.location.href,
-        // The page the share came from: /courses, or the course About page's Related Courses.
-        event: JSON.stringify({
-          course_id: courseId,
-          social_media_site: site,
-          location: card.closest('[data-lw-related]') ? 'course_about' : 'courses',
-        }),
+        event: JSON.stringify({ course_id: courseId, social_media_site: site, location: 'courses' }),
       }),
     }).catch(function () { /* Tracking is best effort. */ });
   }

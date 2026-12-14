@@ -1,8 +1,7 @@
 // Course card — same card as the learner dashboard (frontend-app-learner-dashboard
 // src/containers/CourseCard/CourseCard.scss + CourseCardMeta/index.scss, OpenLMS Figma 82:2140).
-// Markup: js/lw-course-card-markup.js (/courses and the course About page's Related Courses);
-// js/lw-course-cards.js fills the learner-specific parts (rating, status badge, progress, CTA,
-// actions menu).
+// Markup: cardHtml() in js/lw-courses-tabs.js. On /courses, js/lw-course-cards.js fills the
+// learner-specific parts (rating, status badge, progress, CTA, actions menu).
 
 $lw-card-slate-50: #F8FAFC;
 $lw-card-slate-100: #F1F5F9;

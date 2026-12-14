@@ -16,7 +16,6 @@ $cd-green-600: #16a34a;
 $cd-max-width: 1344px;
 $cd-content-width: 901px;
 $cd-cta-width: 442.5px;
-$cd-related-card-width: 437px;
 
 @mixin cd-text($size: 14px, $line-height: 21px, $weight: 400) {
     font-size: $size;
@@ -840,44 +839,6 @@ $cd-related-card-width: 437px;
 
         .course-details-outline-lessons {
             display: flex;
-        }
-    }
-
-    // Related Courses: the learner's Suggested courses as /courses cards (.lw-course-card,
-    // _course-card.scss), drawn by js/lw-related-courses.js.
-    // Hidden until lw-related-courses.js has cards (.course-details-section sets display: flex).
-    .course-details-related[hidden] {
-        display: none;
-    }
-
-    .course-details-related-grid {
-        margin: 0;
-        padding: 0;
-        list-style: none;
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, $cd-related-card-width));
-        gap: 16px;
-
-        @media (max-width: 920px) {
-            grid-template-columns: minmax(0, $cd-related-card-width);
-        }
-    }
-
-    .course-details-related-item {
-        display: flex;
-        min-width: 0;
-    }
-
-    // The page font rule at the top (!important on span, p, h3…) is more specific than the
-    // card's own, so it would turn the card's Google Sans Code labels into the page font.
-    .course-details-related-grid .lw-course-card {
-        .lw-course-card__badge,
-        .lw-course-card__provider,
-        .lw-course-card__chips,
-        .lw-course-card__chips span,
-        .lw-course-card__progress-label,
-        .lw-course-card__progress-label span {
-            font-family: $lw-card-font-code !important;
         }
     }
 
